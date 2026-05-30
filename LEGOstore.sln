@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LEGOstore", "LEGOstore\LEGOstore\LEGOstore.csproj", "{B12D9E97-8F3A-4D9B-B4CE-5DD8F4076029}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LEGOstore.Client", "LEGOstore\LEGOstore.Client\LEGOstore.Client.csproj", "{9C642969-8F4C-4634-9A49-D1AD4301E8BF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B12D9E97-8F3A-4D9B-B4CE-5DD8F4076029}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B12D9E97-8F3A-4D9B-B4CE-5DD8F4076029}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B12D9E97-8F3A-4D9B-B4CE-5DD8F4076029}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B12D9E97-8F3A-4D9B-B4CE-5DD8F4076029}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9C642969-8F4C-4634-9A49-D1AD4301E8BF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9C642969-8F4C-4634-9A49-D1AD4301E8BF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9C642969-8F4C-4634-9A49-D1AD4301E8BF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9C642969-8F4C-4634-9A49-D1AD4301E8BF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

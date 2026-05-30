@@ -1,0 +1,68 @@
+@page "/checkout"
+@using LEGOstore.Client.Models
+@using LEGOstore.Client.Services
+@inject CartService CartSrv
+@inject OrderService OrderSrv
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<div class="container mt-5">
+    <h2 class="mb-4 fw-bold">Оформлення замовлення</h2>
+
+    @if (!CartSrv.GetItems().Any())
+    {
+        <p>Ваш кошик порожній. <NavLink href="/">Повернутися до магазину</NavLink></p>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-7">
+                <div class="card p-4 shadow-sm border-0">
+                    <div class="mb-3">
+                        <label class="form-label">Ім'я</label>
+                        <input @bind="customerName" type="text" class="form-control" placeholder="Введіть ім'я" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Телефон</label>
+                        <input @bind="phone" type="tel" class="form-control" placeholder="+380..." />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Адреса</label>
+                        <textarea @bind="address" class="form-control" rows="3"></textarea>
+                    </div>
+                    <button class="btn btn-danger btn-lg w-100" @onclick="PlaceOrder">
+                        Підтвердити замовлення
+                    </button>
+                </div>
+            </div>
+            
+            <div class="col-md-5">
+                <div class="p-3 bg-light rounded">
+                    <h5>Сума до сплати: <span class="text-danger">@CartSrv.GetTotalPrice() грн</span></h5>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private string customerName = "";
+    private string phone = "";
+    private string address = "";
+    
+    private async Task PlaceOrder()
+    {
+        var newOrder = new Order { 
+            CustomerName = customerName, 
+            Address = address, 
+            Phone = phone 
+        };
+        OrderSrv.PlaceOrder(newOrder);
+
+        CartSrv.Clear();
+
+        await Task.Delay(100); 
+
+        Navigation.NavigateTo("/order-success");
+    }
+}

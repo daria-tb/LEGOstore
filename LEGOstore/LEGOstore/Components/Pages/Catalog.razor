@@ -1,0 +1,76 @@
+@page "/catalog"
+@rendermode InteractiveServer
+@using LEGOstore.Client.Models
+@using LEGOstore.Client.Services
+@inject LegoService LegoService
+@inject CartService CartSrv
+@implements IDisposable
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h2 class="fw-bold">Каталог товарів</h2>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-danger px-4" @onclick='() => SortProducts("price")'>Ціна @(isPriceDescending ? "▲" : "▼")</button>
+            <button class="btn btn-outline-danger px-4" @onclick='() => SortProducts("pieces")'>Деталі @(isPiecesDescending ? "▲" : "▼")</button>
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+        @foreach (var product in displayProducts)
+        {
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="p-3" style="height: 220px; display: flex; align-items: center; justify-content: center;">
+                        <img src="@product.ImageUrl" class="img-fluid" style="max-height: 100%; object-fit: contain;">
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h6 class="card-title fw-bold">@product.Name</h6>
+                        <p class="text-muted small mb-2">@product.Theme • @product.Pieces деталей</p>
+                        <div class="mt-auto">
+                            <h5 class="text-danger fw-bold mb-3">@product.Price грн</h5>
+                            
+                            @if (CartSrv.GetItemQuantity(product) == 0)
+                            {
+                                <button class="btn btn-warning w-100 fw-bold" @onclick="() => CartSrv.AddProduct(product)">Купити</button>
+                            }
+                            else
+                            {
+                                <div class="d-flex align-items-center justify-content-between border rounded p-1">
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => CartSrv.RemoveProduct(product)">-</button>
+                                    <span class="fw-bold">@CartSrv.GetItemQuantity(product)</span>
+                                    <button class="btn btn-sm btn-outline-success" @onclick="() => CartSrv.AddProduct(product)">+</button>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<LegoSet> allProducts = new();
+    private List<LegoSet> displayProducts = new();
+    private bool isPriceDescending = true;
+    private bool isPiecesDescending = true;
+
+    protected override void OnInitialized()
+    {
+        allProducts = LegoService.GetProducts();
+        displayProducts = allProducts.ToList();
+        CartSrv.OnChange += StateHasChanged;
+    }
+
+    private void SortProducts(string criteria)
+    {
+        displayProducts = (criteria == "price")
+            ? (isPriceDescending ? allProducts.OrderByDescending(p => p.Price).ToList() : allProducts.OrderBy(p => p.Price).ToList())
+            : (isPiecesDescending ? allProducts.OrderByDescending(p => p.Pieces).ToList() : allProducts.OrderBy(p => p.Pieces).ToList());
+
+        if (criteria == "price") isPriceDescending = !isPriceDescending;
+        else isPiecesDescending = !isPiecesDescending;
+    }
+
+    public void Dispose() => CartSrv.OnChange -= StateHasChanged;
+}

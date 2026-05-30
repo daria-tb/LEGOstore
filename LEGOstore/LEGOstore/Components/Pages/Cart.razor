@@ -1,0 +1,86 @@
+@page "/cart"
+@using LEGOstore.Client.Models
+@using LEGOstore.Client.Services
+@inject CartService CartSrv
+@inject NavigationManager Navigation
+@implements IDisposable
+@rendermode InteractiveServer
+
+<div class="container mt-5">
+    <h2 class="mb-4 fw-bold text-uppercase">Твій кошик</h2>
+
+    @if (!CartSrv.GetItems().Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-cart-x text-muted" style="font-size: 4rem;"></i>
+            <p class="fs-4 mt-3">Кошик порожній</p>
+            <button class="btn btn-danger mt-3 px-5" @onclick='() => Navigation.NavigateTo("/catalog")'>До каталогу</button>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-lg-8">
+                @foreach (var item in CartSrv.GetItems())
+                {
+                    <div class="card mb-3 border-0 shadow-sm p-3">
+                        <div class="row g-0 align-items-center">
+                            <div class="col-md-2">
+                                <img src="@item.Product.ImageUrl" class="img-fluid rounded" alt="..." style="max-height: 80px; object-fit: contain;">
+                            </div>
+                            <div class="col-md-5 ps-3">
+                                <h5 class="mb-0">@item.Product.Name</h5>
+                                <small class="text-muted">@item.Product.Theme</small>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <div class="d-flex justify-content-center align-items-center">
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => CartSrv.RemoveProduct(item.Product)">-</button>
+                                    <span class="mx-3 fw-bold">@item.Quantity</span>
+                                    <button class="btn btn-sm btn-outline-success" @onclick="() => CartSrv.AddProduct(item.Product)">+</button>
+                                </div>
+                            </div>
+                            <div class="col-md-2 text-end">
+                                <span class="fw-bold text-primary">@(item.Product.Price * item.Quantity) грн</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm p-4 bg-light">
+                    <h4 class="mb-4">Разом</h4>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Кількість товарів:</span>
+                        <span>@CartSrv.GetTotalCount()</span>
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="h5">Сума:</span>
+                        <span class="h5 text-danger fw-bold">@CartSrv.GetTotalPrice() грн</span>
+                    </div>
+                    <button class="btn btn-danger btn-lg w-100 mb-2" @onclick="GoToCheckout">
+                        Оформити замовлення
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        CartSrv.OnChange += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        CartSrv.OnChange -= StateHasChanged;
+    }
+
+    private void GoToCheckout()
+    {
+        Navigation.NavigateTo("/checkout");
+    }
+}
